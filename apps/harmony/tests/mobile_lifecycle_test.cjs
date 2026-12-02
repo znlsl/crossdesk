@@ -3,6 +3,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const ts = require(process.argv[2]), root = process.argv[3];
+const controllerSource = ts.createSourceFile('MobileController.ts',
+  fs.readFileSync(path.join(root, 'MobileController.ets'), 'utf8'), ts.ScriptTarget.Latest, true);
+const commandType = controllerSource.statements.find(node => ts.isInterfaceDeclaration(node) && node.name.text === 'Command');
+const relayField = commandType.members.find(node => node.name?.getText(controllerSource) === 'forceRelay');
+assert.equal(relayField?.type?.kind, ts.SyntaxKind.BooleanKeyword, 'connect command must declare a boolean forceRelay');
 const commands = [], events = [], timers = new Map(), intervals = new Map(); let timerId = 0, time = 100;
 let preferences = new Map(), secrets = new Map(), records = new Map(), saves = [], platforms = [];
 class Store {
