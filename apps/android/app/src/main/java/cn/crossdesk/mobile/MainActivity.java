@@ -560,7 +560,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
             ensureSignaling();
             if(signaling==null){pendingPassword="";toast(L10n.tr("请先完成联网授权"));return;}
         }
-        session=new NativeSession(this,host,port,id,secret,this);
+        session=new NativeSession(this,host,port,id,secret,preferences.getBoolean("forceRelay",false),this);
         session.expectedKey=expectedHostKey;session.savedCredential=saved;
         showProgress();
         session.start();
@@ -628,6 +628,15 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         LinearLayout direction=section(content,L10n.tr("屏幕方向"),MobileUi.SETTINGS_CARD_RADIUS);LinearLayout directionRow=row();directionRow.setPadding(dp(16),dp(10),dp(16),dp(10));directionRow.addView(text(L10n.tr("连接建立后锁定横屏"),16,false),new LinearLayout.LayoutParams(0,-2,1));
         Switch autoLandscape=new Switch(this);autoLandscape.setContentDescription(L10n.tr("连接建立后锁定横屏"));autoLandscape.setChecked(preferences.getBoolean("autoLandscape",false));autoLandscape.setOnCheckedChangeListener((button,checked)->preferences.edit().putBoolean("autoLandscape",checked).apply());directionRow.addView(autoLandscape);direction.addView(directionRow);
         footer(content,L10n.tr("默认关闭。开启后，手机连接时进入并保持横屏；关闭时跟随设备方向。平板和多窗口不受影响。"));
+        LinearLayout relay = section(content,"",MobileUi.SETTINGS_CARD_RADIUS);
+        LinearLayout relayRow = row();
+        relayRow.setPadding(dp(16),dp(10),dp(16),dp(10));
+        relayRow.addView(text(L10n.tr("强制中继连接"),16,false),new LinearLayout.LayoutParams(0,-2,1));
+        Switch forceRelay = new Switch(this);
+        forceRelay.setContentDescription(L10n.tr("强制中继连接"));
+        forceRelay.setChecked(preferences.getBoolean("forceRelay",false));
+        forceRelay.setOnCheckedChangeListener((button,checked)->preferences.edit().putBoolean("forceRelay",checked).apply());
+        relayRow.addView(forceRelay); relay.addView(relayRow);
         LinearLayout server=section(content,"",MobileUi.SETTINGS_CARD_RADIUS);LinearLayout fields=column();fields.setVisibility(View.GONE);boolean custom=!host.equals("api.crossdesk.cn")||port!=9099;
         link(server,L10n.tr("服务器"),custom?L10n.tr("自定义"):L10n.tr("默认"),()->fields.setVisibility(fields.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));server.addView(fields);
         LinearLayout toggleRow=row();toggleRow.setPadding(dp(16),dp(8),dp(16),dp(8));toggleRow.addView(text(L10n.tr("使用自定义服务器"),16,false),new LinearLayout.LayoutParams(0,-2,1));Switch toggle=new Switch(this);toggle.setContentDescription(L10n.tr("使用自定义服务器"));toggle.setChecked(custom);toggleRow.addView(toggle);fields.addView(toggleRow);
@@ -880,7 +889,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         if(signaling!=null&&!signaling.isClosed()&&signalingServer.equals(serverKey()))return;
         if(!announcementServer.equals(serverKey())){announcementInbox.reset();announcementServer=serverKey();}
         stopSignaling();signalState=0;signalError="";signalingServer=serverKey();
-        signaling=new NativeSession(this,host,port,"","",this);
+        signaling=new NativeSession(this,host,port,"","",false,this);
         renderSignaling();signaling.start();
     }
     private void stopSignaling(){

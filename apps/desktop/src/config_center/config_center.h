@@ -35,10 +35,12 @@ class ConfigCenter {
   enum class CONNECTION_MODE { DEVICE_ID = 0, DIRECT_IP = 1 };
   enum class VIDEO_ENCODE_FORMAT { H264_H265 = 0, AV1 = 1 };
   enum class TURN_MODE {
-    DISABLED = 0,
-    AUTO_UDP_TCP = 1,
-    FORCE_UDP = 2,
-    FORCE_TCP = 3
+    DISABLED = MiniRtcTurnDisabled,
+    AUTO_UDP_TCP = MiniRtcTurnAutoUdpTcp,
+    // Legacy desktop values migrate to FORCE_UDP_TCP; the SDK retains explicit transport policies.
+    FORCE_UDP = MiniRtcTurnForceUdp,
+    FORCE_TCP = MiniRtcTurnForceTcp,
+    FORCE_UDP_TCP = MiniRtcTurnForceUdpTcp
   };
 
  public:
@@ -134,6 +136,8 @@ class ConfigCenter {
   int ApplySharedHostConfig(const std::string& contents, bool* save_failed = nullptr);
 
  private:
+  // Loads one field and normalizes legacy checkbox values before the shared save.
+  bool LoadTurnMode();
   int CommitIni(bool warn_only = false);
   int StoreValues(std::initializer_list<std::pair<const char*, std::string>> values);
   mutable std::mutex file_path_mutex_;

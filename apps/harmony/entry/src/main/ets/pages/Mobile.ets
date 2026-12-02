@@ -371,6 +371,13 @@ struct Mobile {
       Text(tr("默认关闭。开启后，手机连接时进入并保持横屏；关闭时跟随设备方向。平板和多窗口不受影响。"))
         .fontSize(12).fontColor(MobileTheme.secondary).width('100%').padding({ left: 16, right: 16, top: 8, bottom: 12 })
       Column() {
+        Row() {
+          Text(tr("强制中继连接")).fontSize(16).fontColor(MobileTheme.ink).layoutWeight(1)
+          Toggle({ type: ToggleType.Switch, isOn: this.state.forceRelay }).selectedColor(MobileTheme.green)
+            .enabled(!this.state.connecting && !this.state.ready)
+            .onChange((value: boolean) => this.controller?.setForceRelay(value)).accessibilityText(tr("强制中继连接"))
+        }.padding({ left: 16, right: 16, top: 10, bottom: 10 }).width('100%')
+        this.Rule()
         this.SettingRow(tr("服务器"), this.customServer ? tr("自定义") : tr("默认"), () => this.serverExpanded = !this.serverExpanded)
         if (this.serverExpanded) {
           this.Rule()
